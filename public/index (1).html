@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncChat — Secure Group Chat</title>
+  <meta name="description" content="Secure, instant group conversations. Create or join meetings in seconds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ========== PARTICLE CANVAS ========== -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- ========== AMBIENT ORBS ========== -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- ========== LANDING PAGE ========== -->
+  <div id="landingPage">
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+      <div class="navbar-inner">
+        <div class="nav-logo">
+          <div class="logo-icon glow-pulse"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <span class="logo-text">SyncChat</span>
+        </div>
+        <div class="nav-actions">
+          <button class="btn btn-outline" onclick="showJoinModal()">Join</button>
+          <button class="btn btn-gradient" onclick="showCreateModal()">Create</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-badge">
+        <div class="hero-icon glow-pulse"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h1 class="hero-title">SyncChat</h1>
+      </div>
+      <p class="hero-subtitle">Secure, instant group conversations.<br><span>Create or join meetings in seconds.</span></p>
+
+      <div class="hero-cards">
+        <button class="action-card card-primary" onclick="showCreateModal()">
+          <div class="card-shimmer"></div>
+          <div class="card-icon-wrap bounce"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          <span class="card-title">Create Meeting</span>
+          <span class="card-desc">Start a new secure room</span>
+        </button>
+        <button class="action-card card-secondary" onclick="showJoinModal()">
+          <div class="card-shimmer shimmer-delay"></div>
+          <div class="card-icon-wrap bounce bounce-delay"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>
+          <span class="card-title">Join Meeting</span>
+          <span class="card-desc">Enter with a code</span>
+        </button>
+      </div>
+
+      <div class="feature-pills">
+        <div class="pill hover-glow">🔒 End-to-End Secure</div>
+        <div class="pill hover-glow">⚡ Lightning Fast</div>
+        <div class="pill hover-glow">🌍 Works Everywhere</div>
+        <div class="pill hover-glow">🔑 Password Protected</div>
+        <div class="pill hover-glow">👥 Group Chats</div>
+        <div class="pill hover-glow">😊 Rich Emojis</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CREATE MEETING MODAL ========== -->
+  <div class="modal-overlay" id="createModal" onclick="closeCreateModal(event)">
+    <div class="modal glass-elevated neon-border" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeCreateModal()">&times;</button>
+      <div id="createStep1">
+        <h2 class="modal-title gradient-text">Create Meeting</h2>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="createName" placeholder="Enter your display name" maxlength="30" />
+        </div>
+        <div class="form-group">
+          <label>Room Name</label>
+          <input type="text" id="createRoom" placeholder="e.g. Team Standup" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-with-toggle">
+            <input type="password" id="createPassword" placeholder="Create a secure password" maxlength="50" oninput="validateCreatePassword()" />
+            <button class="toggle-pw" onclick="togglePw('createPassword', this)">👁</button>
+          </div>
+          <div id="passwordRules" class="password-rules" style="display:none">
+            <div class="rule" id="rule-len"><span class="rule-icon">✗</span> At least 5 characters</div>
+            <div class="rule" id="rule-upper"><span class="rule-icon">✗</span> One uppercase letter</div>
+            <div class="rule" id="rule-special"><span class="rule-icon">✗</span> One special character</div>
+            <div class="rule" id="rule-num"><span class="rule-icon">✗</span> One number</div>
+          </div>
+        </div>
+        <button class="btn btn-gradient btn-full" id="createBtn" disabled onclick="createMeeting()">Create Meeting</button>
+      </div>
+      <div id="createStep2" style="display:none">
+        <h2 class="modal-title gradient-text">Meeting Created! 🎉</h2>
+        <div class="meeting-code-box glass-elevated">
+          <p class="label">Meeting Code</p>
+          <p class="code" id="createdCode"></p>
+        </div>
+        <div class="share-link-box glass-elevated">
+          <p class="label">Share Link</p>
+          <div class="link-row">
+            <input type="text" id="shareLink" readonly />
+            <button class="btn btn-small" id="copyBtn" onclick="copyLink()">📋</button>
+          </div>
+        </div>
+        <button class="btn btn-gradient btn-full" onclick="joinCreatedMeeting()">Join Meeting Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== JOIN MEETING MODAL ========== -->
+  <div class="modal-overlay" id="joinModal" onclick="closeJoinModal(event)">
+    <div class="modal glass-elevated" style="border-color: rgba(139,92,246,0.2); box-shadow: 0 0 30px rgba(139,92,246,0.3);" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeJoinModal()">&times;</button>
+      <h2 class="modal-title gradient-text">Join Meeting</h2>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="joinName" placeholder="Enter your display name" maxlength="30" />
+      </div>
+      <div class="form-group">
+        <label>Meeting Code</label>
+        <input type="text" id="joinCode" placeholder="e.g. ABC-DEF-GHJ" maxlength="11" class="mono-input" oninput="this.value=this.value.toUpperCase()" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-with-toggle">
+          <input type="password" id="joinPassword" placeholder="Enter meeting password" maxlength="50" />
+          <button class="toggle-pw" onclick="togglePw('joinPassword', this)">👁</button>
+        </div>
+      </div>
+      <div id="joinError" class="error-msg" style="display:none"></div>
+      <button class="btn btn-secondary btn-full" onclick="joinMeeting()">Join Meeting</button>
+    </div>
+  </div>
+
+  <!-- ========== CHAT ROOM ========== -->
+  <div id="chatRoom" style="display:none">
+    <!-- Chat Header -->
+    <div class="chat-header glass-elevated">
+      <button class="icon-btn hover-glow" onclick="toggleSidebar()" title="Participants">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </button>
+      <div class="chat-header-info">
+        <h2 id="chatRoomTitle"><span class="room-icon">💬</span> <span id="chatRoomName"></span></h2>
+        <p class="chat-code"><span>🔒</span> <span id="chatRoomCode" class="mono"></span></p>
+      </div>
+      <button class="icon-btn hover-glow" id="searchToggle" onclick="toggleSearch()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <div class="online-badge badge-gradient" id="onlineBadge">
+        <span class="online-dot"></span>
+        <span id="onlineCount">1 online</span>
+      </div>
+      <button class="icon-btn exit-btn hover-glow" onclick="leaveMeeting()" title="Leave meeting">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar" id="searchBar" style="display:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search messages..." oninput="searchMessages()" />
+      <span id="searchCount" class="search-count"></span>
+      <button class="icon-btn-sm" onclick="closeSearch()">&times;</button>
+    </div>
+
+    <!-- Pinned Messages Banner -->
+    <div class="pinned-banner" id="pinnedBanner" style="display:none" onclick="togglePinnedPanel()">
+      <span>📌 <span id="pinnedCount">0</span> pinned message(s)</span>
+      <span class="chevron" id="pinnedChevron">▾</span>
+    </div>
+    <div class="pinned-panel" id="pinnedPanel" style="display:none">
+      <div id="pinnedList"></div>
+    </div>
+
+    <!-- Reply Bar -->
+    <div class="reply-bar" id="replyBar" style="display:none">
+      <span class="reply-indicator">↩ Replying to <strong id="replyToName"></strong></span>
+      <p id="replyToText" class="reply-preview"></p>
+      <button class="icon-btn-sm" onclick="cancelReply()">&times;</button>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()" style="display:none"></div>
+    <div class="sidebar glass-elevated" id="sidebar">
+      <div class="sidebar-header">
+        <h3><span class="hash-icon">#</span> <span id="sidebarRoomName"></span></h3>
+        <button class="icon-btn-sm sidebar-close" onclick="toggleSidebar()">&times;</button>
+      </div>
+      <p class="sidebar-code mono" id="sidebarCode"></p>
+      <div class="encryption-notice">🛡 End-to-end encrypted</div>
+
+      <!-- Sidebar pinned -->
+      <div id="sidebarPinned" style="display:none">
+        <div class="sidebar-section-header" onclick="toggleSidebarPinned()">
+          <span>📌 Pinned Messages <span class="badge-gradient badge-sm" id="sidebarPinnedCount">0</span></span>
+          <span class="chevron" id="sidebarPinnedChevron">▾</span>
+        </div>
+        <div id="sidebarPinnedList" class="sidebar-pinned-list" style="display:none"></div>
+      </div>
+
+      <div class="sidebar-section-header">
+        <span>👥 Participants <span class="badge-gradient badge-sm" id="participantCount">1</span></span>
+      </div>
+      <div id="participantList" class="participant-list"></div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-full" id="sidebarCopyBtn" onclick="copySidebarLink()">📋 Copy Invite Link</button>
+        <button class="btn btn-danger btn-full" onclick="leaveMeeting()">🚪 Leave Meeting</button>
+      </div>
+    </div>
+
+    <!-- Thread Panel -->
+    <div class="thread-panel glass-elevated" id="threadPanel" style="display:none">
+      <div class="thread-header">
+        <span>🧵 Thread — <span id="threadReplyCount">0</span> replies</span>
+        <button class="icon-btn-sm" onclick="closeThread()">&times;</button>
+      </div>
+      <div class="thread-original glass" id="threadOriginal"></div>
+      <div class="thread-replies" id="threadReplies"></div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-container" id="messagesContainer">
+      <div id="messagesList"></div>
+      <div class="typing-indicator" id="typingIndicator" style="display:none">
+        <div class="typing-bubble glass-elevated">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Reactions -->
+    <div class="quick-reactions">
+      <button class="reaction-btn hover-glow" onclick="insertEmoji('👍')">👍</button>
+      <button class="reaction-btn hover-glow" onclick="insertEmoji('❤️')">❤️</button>
+      <button class="reaction-btn hover-glow" onclick="insertEmoji('😂')">😂</button>
+      <button class="reaction-btn hover-glow" onclick="insertEmoji('🎉')">🎉</button>
+      <button class="reaction-btn hover-glow" onclick="insertEmoji('🔥')">🔥</button>
+      <button class="reaction-btn hover-glow" onclick="insertEmoji('👏')">👏</button>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <div class="input-bar glass-elevated border-glow">
+        <button class="icon-btn hover-glow" onclick="toggleEmojiPicker()" id="emojiToggle">😊</button>
+        <input type="text" id="messageInput" placeholder="Type a message... ✨" maxlength="500" onkeydown="if(event.key==='Enter')sendMessage()" oninput="handleTyping()" />
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div class="emoji-picker glass-elevated neon-border" id="emojiPicker" style="display:none">
+      <div class="emoji-tabs" id="emojiTabs"></div>
+      <div class="emoji-category-label" id="emojiCategoryLabel"></div>
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
