@@ -90,7 +90,13 @@ function createMeeting() {
   const room = document.getElementById("createRoom").value.trim();
   const pw = document.getElementById("createPassword").value;
   const meeting = { id: generateCode(), roomName: room, password: pw, createdAt: Date.now(), host: name };
-  const meetings = getMeetings(); meetings.push(meeting); saveMeetings(meetings);
+  
+  if (socket) {
+    socket.emit("create_meeting", meeting);
+  } else {
+    // Local fallback
+    const meetings = getMeetings(); meetings.push(meeting); saveMeetings(meetings);
+  }
 
   document.getElementById("createdCode").textContent = meeting.id;
   document.getElementById("shareLink").value = location.origin + location.pathname + "?join=" + meeting.id;
@@ -124,13 +130,28 @@ function joinMeeting() {
   const err = document.getElementById("joinError");
 
   if (!name||!code||!pw) { err.textContent="All fields are required."; err.style.display="block"; return; }
-  const meeting = findMeetingByCode(code);
-  if (!meeting) { err.textContent="Meeting not found. Check the code."; err.style.display="block"; return; }
-  if (meeting.password !== pw) { err.textContent="Incorrect password."; err.style.display="block"; return; }
 
-  currentMeeting = meeting; currentUser = name;
-  closeJoinModal();
-  enterChatRoom();
+  if (socket) {
+    socket.emit("validate_meeting", { id: code, password: pw }, (response) => {
+      if (response.success) {
+        currentMeeting = response.meeting;
+        currentUser = name;
+        closeJoinModal();
+        enterChatRoom();
+      } else {
+        err.textContent = response.message;
+        err.style.display = "block";
+      }
+    });
+  } else {
+    const meeting = findMeetingByCode(code);
+    if (!meeting) { err.textContent="Meeting not found. Check the code."; err.style.display="block"; return; }
+    if (meeting.password !== pw) { err.textContent="Incorrect password."; err.style.display="block"; return; }
+
+    currentMeeting = meeting; currentUser = name;
+    closeJoinModal();
+    enterChatRoom();
+  }
 }
 
 /* ===== URL JOIN ===== */

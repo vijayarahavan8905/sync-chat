@@ -15,10 +15,32 @@ app.get("/", (req, res) => {
 
 // Full App State (In-Memory)
 const roomsData = {};
+const meetings = {}; // Persistent meetings storage
 
 io.on("connection", (socket) => {
     let currentRoom = null;
     let currentUser = null;
+
+    socket.on("create_meeting", (data) => {
+        const { id, roomName, host, password } = data;
+        meetings[id] = { id, roomName, host, password };
+        if (!roomsData[id]) {
+            roomsData[id] = { users: [], messages: [], reactions: {} };
+        }
+        console.log(`[CREATE] Meeting ${id} by ${host}`);
+    });
+
+    socket.on("validate_meeting", (data, callback) => {
+        const { id, password } = data;
+        const meeting = meetings[id];
+        if (!meeting) {
+            callback({ success: false, message: "Meeting not found. Check the code." });
+        } else if (meeting.password !== password) {
+            callback({ success: false, message: "Incorrect password. Please try again." });
+        } else {
+            callback({ success: true, meeting });
+        }
+    });
 
     socket.on("join_room", (data) => {
         const { room, username } = data;
